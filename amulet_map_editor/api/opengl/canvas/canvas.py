@@ -77,7 +77,14 @@ class BaseCanvas(GLCanvas):
             return None
 
         context_constructors: list[Callable[[], Optional[GLContext]]] = [gl3, gl2]
-        context = next((ctx for ctx in (constructor() for constructor in context_constructors) if ctx is not None), None)
+        context = next(
+            (
+                ctx
+                for ctx in (constructor() for constructor in context_constructors)
+                if ctx is not None
+            ),
+            None,
+        )
         if context is None:
             raise RuntimeError("Failed setting up context")
 
