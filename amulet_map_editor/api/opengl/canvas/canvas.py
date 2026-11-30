@@ -70,14 +70,23 @@ class BaseCanvas(GLCanvas):
             ctx_attrs.CompatibilityProfile()
             ctx_attrs.EndList()
             ctx = GLContext(self, ctxAttrs=ctx_attrs)
-            if ctx.IsOK() and glInitExplicitAttribLocationARB():
-                return ctx
+            if ctx.IsOK():
+                ctx.SetCurrent(self)
+                if glInitExplicitAttribLocationARB():
+                    return ctx
             return None
 
         context_constructors: list[Callable[[], Optional[GLContext]]] = [gl3, gl2]
-        context = next((constructor() for constructor in context_constructors), None)
+        context = next(
+            (
+                ctx
+                for ctx in (constructor() for constructor in context_constructors)
+                if ctx is not None
+            ),
+            None,
+        )
         if context is None:
-            raise Exception(f"Failed setting up context")
+            raise RuntimeError("Failed setting up context")
 
         self._context = context
         self._init = False
