@@ -181,14 +181,19 @@ class InspectBlockBehaviour(BaseBehaviour):
                 block_entity_str = str(block_entity)
                 block_data_text = f"{block_data_text}\n{block_entity_str}"
 
+            biome: int | None = None
             if chunk.biomes.dimension == BiomesShape.Shape2D:
                 biome = chunk.biomes[x % 16, z % 16]
-                try:
-                    block_data_text = f"{block_data_text}\n\n{lang.get('inspect.biome')}: {self.canvas.world.biome_palette[biome]}"
-                except Exception as e:
-                    log.error(e)
-            elif chunk.biomes.dimension == BiomesShape.Shape3D:
-                biome = chunk.biomes[(x % 16) // 4, y // 4, (z % 16) // 4]
+            elif chunk.biomes.dimension in (
+                BiomesShape.Shape3D,
+                BiomesShape.Shape3DOther,
+            ):
+                sx, sy, sz = chunk.biomes.section_shape
+                biome = chunk.biomes[
+                    (x & 15) * sx // 16, y * sy // 16, (z & 15) * sz // 16
+                ]
+
+            if biome is not None:
                 try:
                     block_data_text = f"{block_data_text}\n\n{lang.get('inspect.biome')}: {self.canvas.world.biome_palette[biome]}"
                 except Exception as e:
