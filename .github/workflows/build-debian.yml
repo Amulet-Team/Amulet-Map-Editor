@@ -31,7 +31,7 @@ jobs:
 
     - name: Install dependencies
       run: |
-        pip install twine pyinstaller~=6.18 build
+        pip install pyinstaller~=6.18 build
 
     - name: Linux - Install dependencies
       run: |
@@ -109,13 +109,6 @@ jobs:
         
         rm -rf installer/dist/amulet
         rm -rf installer/dist/deb
-
-    - name: Publish to PyPi
-      env:
-        TWINE_USERNAME: ${{ secrets.PYPI_USERNAME }}
-        TWINE_PASSWORD: ${{ secrets.AMULET_MAP_EDITOR_PYPI_PASSWORD }}
-      run: |
-        twine upload dist/amulet[_-]map[_-]editor*.tar.gz --skip-existing
 
     - name: Upload Release Asset
       uses: actions/upload-artifact@v6
