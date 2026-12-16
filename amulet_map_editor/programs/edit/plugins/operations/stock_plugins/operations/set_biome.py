@@ -114,15 +114,24 @@ class SetBiome(SimpleOperationPanel):
             self._show_pointer = False
             x, y, z = self._pointer.pointer_base
 
+            sub_chunk_size = self.world.sub_chunk_size
+
             # TODO: replace with "get_biome(x, y, z)" if it'll be created
-            cx, cz = block_coords_to_chunk_coords(
-                x, z, sub_chunk_size=self.world.sub_chunk_size
-            )
-            offset_x, offset_z = x - 16 * cx, z - 16 * cz
+            cx, cz = block_coords_to_chunk_coords(x, z, sub_chunk_size=sub_chunk_size)
+            offset_x = x - sub_chunk_size * cx
+            offset_z = z - sub_chunk_size * cz
             chunk = self.world.get_chunk(cx, cz, self.canvas.dimension)
 
-            if chunk.biomes.dimension == BiomesShape.Shape3D:
-                biome = chunk.biomes[offset_x // 4, y // 4, offset_z // 4]
+            if chunk.biomes.dimension in (
+                BiomesShape.Shape3D,
+                BiomesShape.Shape3DOther,
+            ):
+                sx, sy, sz = chunk.biomes.section_shape
+                biome = chunk.biomes[
+                    offset_x * sx // sub_chunk_size,
+                    y * sy // sub_chunk_size,
+                    offset_z * sz // sub_chunk_size,
+                ]
             elif chunk.biomes.dimension == BiomesShape.Shape2D:
                 biome = chunk.biomes[offset_x, offset_z]
             else:
