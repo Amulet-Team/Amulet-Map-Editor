@@ -153,24 +153,49 @@ class SetBiome(SimpleOperationPanel):
             )
 
             if mode == BoxMode:
-                if chunk.biomes.dimension == BiomesShape.Shape3D:
+                if chunk.biomes.dimension in (
+                    BiomesShape.Shape3D,
+                    BiomesShape.Shape3DOther,
+                ):
+                    sx, sy, sz = chunk.biomes.section_shape
                     slices = (
-                        slice(slices[0].start // 4, math.ceil(slices[0].stop / 4)),
-                        slice(slices[1].start // 4, math.ceil(slices[1].stop / 4)),
-                        slice(slices[2].start // 4, math.ceil(slices[2].stop / 4)),
+                        slice(
+                            slices[0].start * sx // 16,
+                            math.ceil(slices[0].stop * sx / 16),
+                        ),
+                        slice(
+                            slices[1].start * sy // 16,
+                            math.ceil(slices[1].stop * sy / 16),
+                        ),
+                        slice(
+                            slices[2].start * sz // 16,
+                            math.ceil(slices[2].stop * sz / 16),
+                        ),
                     )
                 elif chunk.biomes.dimension == BiomesShape.Shape2D:
                     slices = (slices[0], slices[2])
                 else:
                     continue
             elif mode == ColumnMode:
-                if chunk.biomes.dimension == BiomesShape.Shape3D:
+                if chunk.biomes.dimension in (
+                    BiomesShape.Shape3D,
+                    BiomesShape.Shape3DOther,
+                ):
                     bounds = world.bounds(dimension)
+                    sx, sy, sz = chunk.biomes.section_shape
                     slices = (
-                        slice(slices[0].start // 4, math.ceil(slices[0].stop / 4)),
-                        # TODO this might cause issues with infinite height worlds. The biome handling needs a rewrite
-                        slice(bounds.min_y // 4, math.ceil(bounds.max_y / 4)),
-                        slice(slices[2].start // 4, math.ceil(slices[2].stop / 4)),
+                        slice(
+                            slices[0].start * sx // 16,
+                            math.ceil(slices[0].stop * sx / 16),
+                        ),
+                        # TODO this might cause issues with infinite height worlds.
+                        slice(
+                            bounds.min_y * sy // 16, math.ceil(bounds.max_y * sy / 16)
+                        ),
+                        slice(
+                            slices[2].start * sz // 16,
+                            math.ceil(slices[2].stop * sz / 16),
+                        ),
                     )
                 elif chunk.biomes.dimension == BiomesShape.Shape2D:
                     slices = (slices[0], slices[2])
