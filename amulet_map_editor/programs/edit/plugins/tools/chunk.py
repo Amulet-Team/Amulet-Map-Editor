@@ -179,64 +179,6 @@ class ChunkTool(wx.BoxSizer, DefaultBaseToolUI):
             y - self._min_y.GetValue() + 1,
         )
 
-    def _ask_delete_chunks(self) -> Optional[bool]:
-        class DeleteChunksDialog(wx.Dialog):
-            def __init__(self, *args, **kwds):
-                kwds["style"] = kwds.get("style", 0) | wx.DEFAULT_DIALOG_STYLE
-                wx.Dialog.__init__(self, *args, **kwds)
-                self.SetTitle("Do you want to load the original chunk state?")
-
-                sizer_1 = wx.BoxSizer(wx.VERTICAL)
-
-                label_1 = wx.StaticText(
-                    self,
-                    wx.ID_ANY,
-                    "Do you want to load the original chunk state?\n\n"
-                    'Clicking "Yes" will allow you to undo this operation but the operation will take a while to process.\n\n'
-                    'Clicking "No" will mean this operation cannot be undone.\n\n'
-                    "Changes will not be made to the world until you save so closing before saving will not actually delete the chunks.",
-                    style=wx.ALIGN_CENTER_HORIZONTAL,
-                )
-                label_1.Wrap(500)
-                sizer_1.Add(label_1, 0, wx.ALL, 5)
-
-                sizer_2 = wx.StdDialogButtonSizer()
-                sizer_1.Add(sizer_2, 0, wx.ALIGN_RIGHT | wx.ALL, 4)
-
-                self.button_YES = wx.Button(self, wx.ID_YES, "")
-                self.button_YES.SetDefault()
-                sizer_2.AddButton(self.button_YES)
-
-                self.button_NO = wx.Button(self, wx.ID_NO, "")
-                self.button_NO.Bind(wx.EVT_BUTTON, self._on_no)
-                sizer_2.AddButton(self.button_NO)
-
-                self.button_CANCEL = wx.Button(self, wx.ID_CANCEL, "")
-                sizer_2.AddButton(self.button_CANCEL)
-
-                sizer_2.Realize()
-
-                self.SetSizer(sizer_1)
-                sizer_1.Fit(self)
-
-                self.SetAffirmativeId(self.button_YES.GetId())
-                self.SetEscapeId(self.button_CANCEL.GetId())
-
-                self.Layout()
-
-            def _on_no(self, evt):
-                self.EndModal(wx.ID_NO)
-
-        d = DeleteChunksDialog(self.canvas)
-        d.CentreOnScreen()
-        log.debug(f"Showing DeleteChunksDialog at {d.GetRect()}")
-        response = d.ShowModal()
-        if response == wx.ID_YES:
-            return True
-        elif response == wx.ID_NO:
-            return False
-        return None
-
     def _create_chunks(self, evt):
         def create_chunks(
             world: BaseLevel,
@@ -254,6 +196,25 @@ class ChunkTool(wx.BoxSizer, DefaultBaseToolUI):
                 self.canvas.selection.selection_group,
             )
         )
+
+    def _ask_delete_chunks(self) -> bool | None:
+        preload_dialog = wx.MessageDialog(
+            self.canvas,
+            lang.get("program_3d_edit.chunk_tool.preload_chunks"),
+            lang.get("program_3d_edit.chunk_tool.preload_chunks_title"),
+            wx.YES_NO | wx.NO_DEFAULT,
+        )
+        preload_dialog.CentreOnParent()
+        log.debug(f"Showing DeleteChunksDialog at {preload_dialog.GetRect()}")
+        preload_response = preload_dialog.ShowModal()
+        if preload_response == wx.ID_YES:
+            preload = True
+        elif preload_response == wx.ID_NO:
+            preload = False
+        else:
+            preload = None
+
+        return preload
 
     def _delete_chunks(self, evt):
         load_original = self._ask_delete_chunks()
